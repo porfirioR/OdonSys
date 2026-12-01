@@ -8,11 +8,8 @@
             <h5 class="card-title">Pacientes</h5>
             <div class="d-flex">
               <div class="flex-grow-1 m-r-16">
-                <select class="form-select" formControlName="clientId">
-                  <option [value]="''" disabled>Pacientes existentes</option>
-                  <option [value]="client.id" *ngFor="let client of clients">{{client.name}} {{client.surname}}
-                  </option>
-                </select>
+                <app-select-input [id]="'clientId'" formControlName="clientId" [options]="clientOptions"
+                  [placeholder]="'Buscar paciente existente'" [colClass]="''"></app-select-input>
               </div>
               <div class="p-t-0 flex-shrink-1">
                 <button type="button" class="btn btn-outline-primary" (click)="cleanClient()">Nuevo</button>

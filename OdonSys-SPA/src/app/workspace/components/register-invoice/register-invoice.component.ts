@@ -60,6 +60,7 @@ export class RegisterInvoiceComponent implements OnInit {
   protected clients!: ClientModel[]
   protected countries: SelectModel[] = []
   protected proceduresValues: SelectModel[] = []
+  protected clientOptions: SelectModel[] = []
   protected clientsValues: Map<string, string> = new Map<string, string>()
   protected teethIdsForm = new FormArray([])
   protected clientFormGroup = new FormGroup<UserFormGroup>({
@@ -141,6 +142,10 @@ export class RegisterInvoiceComponent implements OnInit {
       next: ([clients, procedures]) => {
         this.clients = clients
         clients.forEach(x => this.clientsValues.set(x.id, x.name))
+        this.clientOptions = clients.map(x => new SelectModel(
+          x.id,
+          [x.name, x.middleName, x.surname, x.secondSurname].filter(Boolean).join(' ') + (x.document ? ` - ${x.document}` : '')
+        ))
         this.procedures = procedures
         procedures.forEach(x => this.proceduresValues.push(new SelectModel(x.id, x.name)))
         this.load = true

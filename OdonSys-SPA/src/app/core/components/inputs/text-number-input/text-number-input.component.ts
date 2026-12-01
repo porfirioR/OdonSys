@@ -18,6 +18,7 @@ export class TextNumberComponent implements ControlValueAccessor, AfterViewInit 
   @Input() numberWithSeparator = false
   @Input() showLabel = true
   @Input() autofocus = false
+  @Input() rows = 3
 
   ngAfterViewInit() {
     if (this.autofocus) {

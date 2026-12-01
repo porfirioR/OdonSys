@@ -2,29 +2,34 @@
   <label [for]="id" class="col-form-label" *ngIf="!!label && showLabel">
     {{label}}
   </label>
-  <ng-container *ngIf="!numberWithSeparator; else inputNumberSeparator">
-    <input class="form-control"
-      #principalTextNumberInput
-      [type]="type"
-      [class.is-invalid]="ngControl.touched && ngControl.invalid"
-      [formControl]="$any(ngControl).control"
-      placeholder={{label}}
-      [autocomplete]="type === 'password' ? 'on': 'off'"
-      [id]="id"
-    >
-  </ng-container>
+  <textarea *ngIf="type === 'textarea'" class="form-control"
+    #principalTextNumberInput
+    [rows]="rows"
+    [class.is-invalid]="ngControl.touched && ngControl.invalid"
+    [formControl]="$any(ngControl).control"
+    placeholder={{label}}
+    [id]="id"
+  ></textarea>
 
-  <ng-template #inputNumberSeparator>
-    <input class="form-control" type="text"
-      #numberInput
-      [class.is-invalid]="ngControl.touched && ngControl.invalid"
-      [formControl]="$any(ngControl).control"
-      placeholder={{label}}
-      [mask]="'separator.0'"
-      thousandSeparator="."
-      [id]="id"
-    >
-  </ng-template>
+  <input *ngIf="type !== 'textarea' && !numberWithSeparator" class="form-control"
+    #principalTextNumberInput
+    [type]="type"
+    [class.is-invalid]="ngControl.touched && ngControl.invalid"
+    [formControl]="$any(ngControl).control"
+    placeholder={{label}}
+    [autocomplete]="type === 'password' ? 'on': 'off'"
+    [id]="id"
+  >
+
+  <input *ngIf="type !== 'textarea' && numberWithSeparator" class="form-control" type="text"
+    #numberInput
+    [class.is-invalid]="ngControl.touched && ngControl.invalid"
+    [formControl]="$any(ngControl).control"
+    placeholder={{label}}
+    [mask]="'separator.0'"
+    thousandSeparator="."
+    [id]="id"
+  >
 
   <div *ngIf="ngControl.control?.errors?.['required']" class="invalid-feedback">
     Favor ingresar {{label}}

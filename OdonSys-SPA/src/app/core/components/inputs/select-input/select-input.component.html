@@ -1,12 +1,22 @@
 <div class="form-group" [ngClass]="colClass">
-  <label [for]="id" class="col-form-label">{{label}}</label>
-  <select class="form-select"
-    [id]="id"
+  <label [for]="id" class="col-form-label" *ngIf="!!label">{{label}}</label>
+  <ng-select
+    [labelForId]="id"
+    [items]="items"
+    bindLabel="value"
+    bindValue="key"
+    [searchFn]="searchFn"
+    [clearable]="clearable"
+    [placeholder]="placeholder"
+    notFoundText="Sin resultados"
+    appendTo="body"
     [class.is-invalid]="ngControl.touched && ngControl.invalid"
-    [formControl]="$any(ngControl).control">
-    <option [value]="''" disabled>Selecione una opción</option>
-    <option [value]="op.key" *ngFor="let op of options" [disabled]="op.disabled">{{op.value}}</option>
-  </select>
+    [disabled]="disabled"
+    [ngModel]="value"
+    [ngModelOptions]="{ standalone: true }"
+    (ngModelChange)="onValueChange($event)"
+    (blur)="onTouched()">
+  </ng-select>
 
   <div *ngIf="ngControl.control?.errors?.['required']" class="invalid-feedback">Favor seleccionar {{label}}</div>
 </div>

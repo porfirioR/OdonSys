@@ -6,6 +6,7 @@
 
 @import "ag-grid-community/styles/ag-grid.css";
 @import "ag-grid-community/styles/ag-theme-alpine.css";
+@import "@ng-select/ng-select/themes/default.theme.css";
 
 @import "./assets/scss/ag-grid.scss";
 @import "./assets/scss/padding&margin.scss";
@@ -78,4 +79,22 @@ body {
 
 .container {
   max-width: unset !important;
+}
+// ng-select (app-select-input): alineado con los inputs de Bootstrap
+.ng-select .ng-select-container {
+  min-height: calc(1.5em + 0.75rem + 2px);
+  border-radius: var(--bs-border-radius);
+}
+
+.ng-select.is-invalid .ng-select-container {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+.ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.ng-dropdown-panel {
+  z-index: 1060 !important; // por encima de los modales de ng-bootstrap
 }

@@ -32,7 +32,7 @@
           <app-select-input [id]="'clientId'" formControlName="clientId" [label]="'Pacientes'" [options]="clientValues" [colClass]="'col-lg-12'"></app-select-input>
         </div>
         <div class="col-lg-12 col-md-12">
-          <app-text-number-input [id]="'description'" formControlName="description" [label]="'Descripción'" [autofocus]="true" [colClass]="'col-lg-12'"></app-text-number-input>
+          <app-text-number-input [id]="'description'" [type]="'textarea'" formControlName="description" [label]="'Descripción'" [autofocus]="true" [colClass]="'col-lg-12'"></app-text-number-input>
         </div>
       </div>
       <div class="form-group text-center btn-footer m-t-16">

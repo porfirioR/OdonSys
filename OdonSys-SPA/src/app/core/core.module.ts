@@ -9,6 +9,7 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { AgGridModule } from 'ag-grid-angular';
 import { NgxDropzoneModule } from 'ngx-dropzone';
 import { NgxMaskDirective, NgxMaskPipe, provideEnvironmentNgxMask } from 'ngx-mask';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 import { HeaderComponent } from './components/header/header.component';
 import { NotFoundComponent } from './components/not-found/not-found.component';
@@ -65,6 +66,7 @@ import { OrthodonticEffects } from './store/orthodontics/orthodontic.effects';
     NgxMaskDirective,
     NgxMaskPipe,
     NgbAccordionModule,
+    NgSelectModule,
     StoreModule.forFeature(fromOrthodontic.orthodonticsFeatureKey, fromOrthodontic.reducer),
   ],
   declarations: [
