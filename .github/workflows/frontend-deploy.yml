@@ -1,0 +1,113 @@
+name: Frontend - Build and deploy to Azure Web App
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'OdonSys-SPA/**'
+      - '.github/workflows/frontend-deploy.yml'
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'OdonSys-SPA/**'
+      - '.github/workflows/frontend-deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: frontend-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AZURE_WEBAPP_NAME: odon-sys-spa
+  NODE_VERSION: '20'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: OdonSys-SPA
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: OdonSys-SPA/package-lock.json
+
+      # El environment.prod.ts del repo no tiene la configuración de producción.
+      # Se genera en cada build con los secrets del repositorio.
+      - name: Generate environment.prod.ts from secrets
+        env:
+          API_URL: ${{ secrets.SPA_API_URL }}
+          CLIENT_ID: ${{ secrets.SPA_CLIENT_ID }}
+          TENANT_ID: ${{ secrets.SPA_TENANT_ID }}
+          REDIRECT_URI: ${{ secrets.SPA_REDIRECT_URI }}
+          LOGOUT_REDIRECT_URI: ${{ secrets.SPA_LOGOUT_REDIRECT_URI }}
+          RESOURCE_SCOPE: ${{ secrets.SPA_RESOURCE_SCOPE }}
+          ENDPOINT_SCOPE: ${{ secrets.SPA_ENDPOINT_SCOPE }}
+          SIGN_UP_SIGN_IN_POLICY_NAME: ${{ secrets.SPA_SIGN_UP_SIGN_IN_POLICY_NAME }}
+          DOMAIN_NAME: ${{ secrets.SPA_DOMAIN_NAME }}
+          HOST_NAME: ${{ secrets.SPA_HOST_NAME }}
+          NEW_USER_KEY: ${{ secrets.SPA_NEW_USER_KEY }}
+        run: |
+          cat > src/environments/environment.prod.ts << EOF
+          import { FieldId } from '../app/core/enums/field-id.enum';
+
+          export const environment = {
+            production: true,
+            apiUrl: '${API_URL}',
+            systemAttributeModel: [
+              { id: FieldId.Active, value: 'active' },
+              { id: FieldId.Approved, value: 'approved' },
+              { id: FieldId.Id, value: 'id' },
+            ],
+            clientId: '${CLIENT_ID}',
+            tenantId: '${TENANT_ID}',
+            redirectUri: '${REDIRECT_URI}',
+            resourceScope: '${RESOURCE_SCOPE}',
+            signUpSignInPolicyName: '${SIGN_UP_SIGN_IN_POLICY_NAME}',
+            domainName: '${DOMAIN_NAME}',
+            hostName: '${HOST_NAME}',
+            endpointScopes: ['${ENDPOINT_SCOPE}'],
+            logoutRedirectUri: '${LOGOUT_REDIRECT_URI}',
+            newUserKey: '${NEW_USER_KEY}',
+          }
+          EOF
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npx ng build --configuration production
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend
+          path: OdonSys-SPA/dist/OdonSys-SPA
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://odon-sys-spa.azurewebsites.net
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend
+          path: frontend
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_FRONTEND_PUBLISH_PROFILE }}
+          package: frontend

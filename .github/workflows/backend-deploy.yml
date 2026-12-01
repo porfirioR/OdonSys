@@ -1,0 +1,75 @@
+name: Backend - Build and deploy to Azure Web App
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'OdonSysBackEnd/**'
+      - '.github/workflows/backend-deploy.yml'
+  pull_request:
+    branches:
+      - master
+    paths:
+      - 'OdonSysBackEnd/**'
+      - '.github/workflows/backend-deploy.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: backend-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AZURE_WEBAPP_NAME: odon-sys-back-end
+  DOTNET_VERSION: '10.0.x'
+  PROJECT_PATH: OdonSysBackEnd/Host.Api/Host.Api.csproj
+  SOLUTION_PATH: OdonSysBackEnd/OdonSysBackEnd.sln
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Restore
+        run: dotnet restore ${{ env.SOLUTION_PATH }}
+
+      - name: Build
+        run: dotnet build ${{ env.SOLUTION_PATH }} --configuration Release --no-restore
+
+      # Los tests de aceptación necesitan SQL Server, por eso no se ejecutan acá.
+
+      - name: Publish
+        run: dotnet publish ${{ env.PROJECT_PATH }} --configuration Release --no-build --output ${{ runner.temp }}/backend
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend
+          path: ${{ runner.temp }}/backend
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://odon-sys-back-end.azurewebsites.net
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: backend
+          path: backend
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_BACKEND_PUBLISH_PROFILE }}
+          package: backend
