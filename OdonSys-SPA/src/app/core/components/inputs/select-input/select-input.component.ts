@@ -72,5 +72,5 @@ export class SelectInputComponent implements ControlValueAccessor, DoCheck {
   }
 
   private static normalize = (value: string | null | undefined): string =>
-    (value ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
+    (value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
 }

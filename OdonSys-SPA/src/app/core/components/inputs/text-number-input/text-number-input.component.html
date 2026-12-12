@@ -10,6 +10,11 @@
     placeholder={{label}}
     [id]="id"
   ></textarea>
+  <small *ngIf="type === 'textarea' && maxLength" class="form-text d-block text-end"
+    [class.text-danger]="currentLength > maxLength"
+    [class.text-body-secondary]="currentLength <= maxLength">
+    {{currentLength}}/{{maxLength}}
+  </small>
 
   <input *ngIf="type !== 'textarea' && !numberWithSeparator" class="form-control"
     #principalTextNumberInput

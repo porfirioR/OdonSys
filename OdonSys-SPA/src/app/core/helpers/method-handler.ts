@@ -5,8 +5,14 @@ import { EnumHandler } from "./enum-handler";
 import { PermissionFormGroup } from "../forms/permission-form-group.form";
 import { PermissionSubGroup } from "../enums/permission-sub-group";
 import { SubGroupPermissions } from "../forms/sub-group-permissions.form";
+import { ClientModel } from "../models/view/client-model";
 
 export class MethodHandler {
+  // Etiqueta para los selects de pacientes: nombre y apellidos completos + documento,
+  // así el buscador del select encuentra por cualquiera de ellos.
+  public static clientSelectLabel = (client: Pick<ClientModel, 'name' | 'middleName' | 'surname' | 'secondSurname' | 'document'>): string =>
+    [client.name, client.middleName, client.surname, client.secondSurname].filter(Boolean).join(' ') + (client.document ? ` - ${client.document}` : '')
+
   private static calculateParaguayanRuc = (document: string) => {
     let checkDigit = 0
     if(document && document.length >= 6 && !isNaN(+document)) {
@@ -47,7 +53,7 @@ export class MethodHandler {
           value: new FormControl(rolePermissions.includes(x.code))
         })
       )
-      const permissions = permissionsFormGroups.filter(formGroup => formGroup.value.subGroup! === x)
+      const permissions = permissionsFormGroups.filter(formGroup => formGroup.value.subGroup === x)
       const subGroupPermissions = new FormGroup({
         subGroup: new FormControl(EnumHandler.getValueByKey(PermissionSubGroup, x), { nonNullable: true}),
         permissions: new FormArray(permissions)

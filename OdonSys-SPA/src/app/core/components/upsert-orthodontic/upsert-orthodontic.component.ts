@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { combineLatest, Observable, of } from 'rxjs';
 import { map, switchMap, tap } from 'rxjs/operators';
 import { SelectModel } from '../../models/view/select-model';
+import { MethodHandler } from '../../helpers/method-handler';
 import { selectOrthodontics } from '../../store/orthodontics/orthodontic.selectors';
 import { savingSelector } from '../../store/saving/saving.selector';
 import { OrthodonticActions } from '../../store/orthodontics/orthodontic.actions';
@@ -96,7 +97,7 @@ export class UpsertOrthodonticComponent implements OnInit {
     )
     combineLatest([clients$, orthodontic$]).subscribe({
       next: ([clients, orthodontic]) => {
-        clients.forEach(x => this.clientValues.push(new SelectModel(x.id, `${x.name} ${x.surname}`)))
+        this.clientValues = clients.map(x => new SelectModel(x.id, MethodHandler.clientSelectLabel(x)))
         if (isUpdateUrl && !orthodontic) {
           this.router.navigate([`${this.redirectUrl()}/registrar`])
         }

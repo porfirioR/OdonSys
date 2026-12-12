@@ -69,7 +69,8 @@
             <h5 class="card-title">Procedimientos</h5>
             <div class="col-lg-6 col-md-6">
               <app-select-input formControlName="procedure" [label]="'Lista de procedimientos'"
-                [options]="proceduresValues"></app-select-input>
+                [options]="proceduresValues" [clearable]="false"
+                [placeholder]="'Buscar y agregar procedimiento'"></app-select-input>
               <div class="invalid-feedback-check-box" *ngIf="formGroup.get('procedures')?.hasError('noneSelected')">
                 Debe seleccionar al menos un procedimiento.
               </div>

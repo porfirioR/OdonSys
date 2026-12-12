@@ -142,12 +142,10 @@ export class RegisterInvoiceComponent implements OnInit {
       next: ([clients, procedures]) => {
         this.clients = clients
         clients.forEach(x => this.clientsValues.set(x.id, x.name))
-        this.clientOptions = clients.map(x => new SelectModel(
-          x.id,
-          [x.name, x.middleName, x.surname, x.secondSurname].filter(Boolean).join(' ') + (x.document ? ` - ${x.document}` : '')
-        ))
+        this.clientOptions = clients.map(x => new SelectModel(x.id, MethodHandler.clientSelectLabel(x)))
         this.procedures = procedures
-        procedures.forEach(x => this.proceduresValues.push(new SelectModel(x.id, x.name)))
+        const addedProcedureIds = this.formGroup.controls.procedures.controls.map(x => x.controls.id.value)
+        this.proceduresValues = procedures.map(x => new SelectModel(x.id, x.name, addedProcedureIds.includes(x.id)))
         this.load = true
       }, error: (e) => {
         this.alertService.showError('Error al traer los recuros. si el error persiste contacte con el administrador')
@@ -159,8 +157,8 @@ export class RegisterInvoiceComponent implements OnInit {
     this.formGroup.controls.procedures.addValidators(this.minimumOneSelectedValidator)
   }
 
-  @HostListener('window:resize', ['$event'])
-  getScreenSize(event?: any) {
+  @HostListener('window:resize')
+  getScreenSize() {
     if (window.screen.height <= 768) {
       this.uploadFileConfig.height = '130px'
       this.maximumProcedureHeight = 407
@@ -235,7 +233,6 @@ export class RegisterInvoiceComponent implements OnInit {
 
   private formGroupValueChanges = () => {
     this.formGroup.controls.procedure.valueChanges.pipe(
-      debounceTime(500),
       filter(x => !!x)
     ).subscribe({
       next: (procedure) => {
@@ -262,11 +259,13 @@ export class RegisterInvoiceComponent implements OnInit {
         this.formGroup.controls.procedure.setValue('', { onlySelf: true, emitEvent: false })
       }
     })
-    this.formGroup.controls.clientId.valueChanges.pipe(
-      debounceTime(500),
-      filter(x => !!x)
-    ).subscribe({
+    this.formGroup.controls.clientId.valueChanges.subscribe({
       next: (clientId) => {
+        // Al limpiar el select (X) se vuelve al modo "Nuevo paciente"
+        if (!clientId) {
+          this.cleanClient()
+          return
+        }
         const client = this.clients.find(x => x.id === clientId)
         this.formGroup.controls.client.patchValue({
           name: client!.name,
