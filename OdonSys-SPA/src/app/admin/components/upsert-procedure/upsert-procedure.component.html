@@ -10,10 +10,11 @@
           <app-text-number-input [id]="'name'" formControlName="name" [label]="'Nombre'" [autofocus]="true"></app-text-number-input>
         </div>
         <div class="col-lg-6">
-          <app-text-number-input [id]="'description'" formControlName="description" [label]="'Descripción'"></app-text-number-input>
-        </div>
-        <div class="col-lg-6">
           <app-text-number-input [id]="'price'" formControlName="price" [label]="'Precio'" [type]="'number'" [numberWithSeparator]="true"></app-text-number-input>
+        </div>
+        <!-- col-lg-10: el borde derecho queda alineado con el campo Precio -->
+        <div class="col-lg-12">
+          <app-text-number-input [id]="'description'" [type]="'textarea'" formControlName="description" [label]="'Descripción'" [maxLength]="100" [colClass]="'col-lg-10'"></app-text-number-input>
         </div>
         <div class="col-lg-6 m-t-18" *ngIf="canRestore">
           <app-check-input [id]="'active'" formControlName="active" [label]="'Activo'"></app-check-input>

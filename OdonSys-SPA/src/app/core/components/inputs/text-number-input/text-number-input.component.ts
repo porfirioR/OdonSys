@@ -18,6 +18,13 @@ export class TextNumberComponent implements ControlValueAccessor, AfterViewInit 
   @Input() numberWithSeparator = false
   @Input() showLabel = true
   @Input() autofocus = false
+  @Input() rows = 3
+  // Solo para textarea: muestra un contador "actual/máximo" debajo del campo
+  @Input() maxLength?: number
+
+  protected get currentLength(): number {
+    return (this.ngControl.value ?? '').toString().length
+  }
 
   ngAfterViewInit() {
     if (this.autofocus) {

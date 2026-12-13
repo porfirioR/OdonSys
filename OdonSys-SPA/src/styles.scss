@@ -6,6 +6,7 @@
 
 @import "ag-grid-community/styles/ag-grid.css";
 @import "ag-grid-community/styles/ag-theme-alpine.css";
+@import "@ng-select/ng-select/themes/default.theme.css";
 
 @import "./assets/scss/ag-grid.scss";
 @import "./assets/scss/padding&margin.scss";
@@ -78,4 +79,65 @@ body {
 
 .container {
   max-width: unset !important;
+}
+
+// ng-select (app-select-input): alineado con los inputs de Bootstrap y el color primario del proyecto
+.ng-select .ng-select-container {
+  min-height: $input-height;
+  color: var(--bs-body-color);
+  border-color: var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+
+.ng-select .ng-select-container .ng-value-container {
+  padding-left: $input-padding-x;
+}
+
+.ng-select .ng-select-container .ng-value-container .ng-placeholder {
+  color: var(--bs-secondary-color);
+}
+
+.ng-select.ng-select-focused > .ng-select-container,
+.ng-select.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
+  border-color: $input-focus-border-color;
+  box-shadow: $input-focus-box-shadow;
+}
+
+.ng-select.is-invalid > .ng-select-container {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+.ng-select.is-invalid.ng-select-focused > .ng-select-container,
+.ng-select.is-invalid.ng-select-focused:not(.ng-select-opened) > .ng-select-container {
+  border-color: var(--bs-form-invalid-border-color);
+  box-shadow: 0 0 0 $input-focus-width rgba(var(--bs-danger-rgb), .25);
+}
+
+.ng-select.ng-select-disabled > .ng-select-container {
+  background-color: var(--bs-secondary-bg);
+}
+
+.ng-dropdown-panel {
+  z-index: 1060 !important; // por encima de los modales de ng-bootstrap
+  border-color: var(--bs-border-color);
+  box-shadow: $box-shadow-sm;
+}
+
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option {
+  color: var(--bs-body-color);
+}
+
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-marked {
+  background-color: rgba(var(--bs-primary-rgb), .08);
+  color: var(--bs-body-color);
+}
+
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected,
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-selected.ng-option-marked {
+  background-color: rgba(var(--bs-primary-rgb), .15);
+  color: var(--bs-body-color);
+}
+
+.ng-dropdown-panel .ng-dropdown-panel-items .ng-option.ng-option-disabled {
+  color: var(--bs-secondary-color);
 }

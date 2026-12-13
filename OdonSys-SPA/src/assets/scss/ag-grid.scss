@@ -15,6 +15,7 @@ ag-grid-angular {
   flex-wrap: wrap;
   line-height: 1 !important;
   word-break: break-word !important;
+  white-space: pre-line !important; // respeta los saltos de línea de los textarea
 }
 
 .ag-root-wrapper.ag-layout-normal {
