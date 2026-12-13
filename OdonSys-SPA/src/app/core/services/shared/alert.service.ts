@@ -57,6 +57,28 @@ export class AlertService {
     })
   }
 
+  // Error al iniciar la sesión (perfil/permisos). Bloquea la pantalla hasta que el usuario elige:
+  // 'logout' siempre está disponible; 'retry' solo si el error puede ser temporal.
+  public showSessionError = async (text: string, allowRetry: boolean): Promise<'logout' | 'retry'> => {
+    const result = await Swal.fire({
+      title: 'No se pudo iniciar sesión',
+      text,
+      icon: 'error',
+      confirmButtonText: 'Cerrar sesión',
+      showCancelButton: allowRetry,
+      cancelButtonText: 'Reintentar',
+      reverseButtons: true,
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      customClass: {
+        cancelButton: 'btn btn-outline-primary p-t-12 p-b-12 p-l-16 p-r-16 m-r-12',
+        confirmButton: 'btn btn-outline-primary p-t-12 p-b-12 p-l-18 p-r-18'
+      },
+      buttonsStyling: false
+    })
+    return result.isConfirmed ? 'logout' : 'retry'
+  }
+
   public showInfo = (text = ''): void => {
     Swal.fire({
       title: 'Información',
