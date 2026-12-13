@@ -15,9 +15,13 @@ on:
       - '.github/workflows/backend-deploy.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# En los PR se cancela el build anterior; en master nunca se corta un deploy a mitad de camino.
 concurrency:
   group: backend-deploy-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   AZURE_WEBAPP_NAME: odon-sys-back-end
